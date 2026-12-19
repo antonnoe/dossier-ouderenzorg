@@ -6,11 +6,11 @@ import { loadDomain } from "@/lib/schema";
 export const dynamic = "force-dynamic";
 
 interface PageProps {
-  searchParams: Record<string, string | string[] | undefined>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default function OuderenzorgPage({ searchParams }: PageProps) {
+export default async function OuderenzorgPage({ searchParams }: PageProps) {
   const data = loadDomain(ouderenzorgData);
-  const user = getSessionFromRequest(searchParams);
+  const user = await getSessionFromRequest(await searchParams);
   return <Cockpit data={data} isPremium={isPremium(user)} />;
 }

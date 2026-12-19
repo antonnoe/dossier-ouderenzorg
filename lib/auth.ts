@@ -56,7 +56,7 @@ export function verifyToken(token: string | null | undefined, secret: string | u
   return payload;
 }
 
-export function getSessionFromRequest(searchParams?: Record<string, string | string[] | undefined>): SessionUser | null {
+export async function getSessionFromRequest(searchParams?: Record<string, string | string[] | undefined>): Promise<SessionUser | null> {
   const secret = process.env.INFOFRANKRIJK_SSO_SECRET;
   const queryToken = (() => {
     const v = searchParams?.[TOKEN_QUERY];
@@ -64,8 +64,8 @@ export function getSessionFromRequest(searchParams?: Record<string, string | str
     if (Array.isArray(v)) return v[0];
     return undefined;
   })();
-  const cookieToken = cookies().get(TOKEN_COOKIE)?.value;
-  const headerToken = headers().get("x-if-sso") ?? undefined;
+  const cookieToken = (await cookies()).get(TOKEN_COOKIE)?.value;
+  const headerToken = (await headers()).get("x-if-sso") ?? undefined;
   return verifyToken(queryToken ?? cookieToken ?? headerToken, secret);
 }
 
